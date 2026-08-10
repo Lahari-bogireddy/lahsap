@@ -1,0 +1,24 @@
+@EndUserText.label : 'Purchase Requisition Approval Table'
+@AbapCatalog.enhancement.category : #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory : #TRANSPARENT
+@AbapCatalog.deliveryClass : #A
+@AbapCatalog.dataMaintenance : #RESTRICTED
+define table zpr_request {
+
+  key mandt      : abap.clnt not null;
+  key request_id : abap.char(10) not null;
+  emp_id         : abap.char(10);
+  emp_name       : abap.char(40);
+  department     : abap.char(20);
+  material       : abap.char(40);
+  quantity       : abap.int4;
+  unit_price     : abap.dec(15,2);
+  total_amount   : abap.dec(15,2);
+  approval_level : abap.char(30);
+  status         : abap.char(15);
+  approver       : abap.char(40);
+  remarks        : abap.char(255);
+  created_by     : abap.char(12);
+  created_on     : abap.dats;
+
+}

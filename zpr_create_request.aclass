@@ -1,0 +1,80 @@
+CLASS ZPR_CREATE_REQUEST DEFINITION
+  PUBLIC
+  FINAL
+  CREATE PUBLIC.
+
+  PUBLIC SECTION.
+
+    METHODS create_request
+      IMPORTING
+        iv_empid   TYPE char10
+        iv_name    TYPE char40
+        iv_dept    TYPE char20
+        iv_mat     TYPE char40
+        iv_qty     TYPE i
+        iv_price   TYPE decfloat34
+        iv_reason  TYPE char255
+      RETURNING
+        VALUE(rv_id) TYPE char10.
+
+ENDCLASS.
+
+
+CLASS ZPR_CREATE_REQUEST IMPLEMENTATION.
+
+  METHOD create_request.
+
+    DATA: lv_total TYPE p LENGTH 15 DECIMALS 2,
+          lv_level TYPE char30.
+
+    "Calculate total
+    lv_total = iv_qty * iv_price.
+
+    "Approval level
+    IF lv_total <= 25000.
+      lv_level = 'Manager'.
+
+    ELSEIF lv_total <= 100000.
+      lv_level = 'Department Head'.
+
+    ELSE.
+      lv_level = 'Senior Manager'.
+
+    ENDIF.
+
+    "Create request ID
+    SELECT MAX( request_id )
+      FROM zpr_request
+      INTO @DATA(lv_max).
+
+    IF lv_max IS INITIAL.
+      rv_id = 'PR00000001'.
+
+    ELSE.
+      DATA(lv_num) = lv_max+2(8).
+      lv_num = lv_num + 1.
+
+      rv_id = |PR{ lv_num WIDTH = 8 PAD = '0' }|.
+    ENDIF.
+
+    "Save request
+      DATA is_request TYPE zpr_request.
+      is_request-mandt = sy-mandt.
+      is_request-request_id     = rv_id.
+      is_request-emp_id         = iv_empid.
+      is_request-emp_name       = iv_name.
+      is_request-department     = iv_dept.
+      is_request-material       = iv_mat.
+      is_request-quantity       = iv_qty.
+      is_request-unit_price     = iv_price.
+      is_request-total_amount   = lv_total.
+      is_request-approval_level = lv_level.
+
+      INSERT zpr_request  FROM @is_request.
+
+    IF sy-subrc = 0.
+    COMMIT WORK.
+    ENDIF.
+  ENDMETHOD.
+
+ENDCLASS.

@@ -1,0 +1,4 @@
+@EndUserText.label: 'Purchase Requisition Approval Service'
+define service ZUI_PR_APPROVAL {
+  expose ZC_PR_APPROVAL as PurchaseRequests;
+}

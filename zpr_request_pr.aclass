@@ -1,0 +1,66 @@
+CLASS zPR_request_pr DEFINITION
+  PUBLIC
+  FINAL
+  CREATE PUBLIC .
+
+  PUBLIC SECTION.
+    INTERFACES if_oo_adt_classrun .
+  PROTECTED SECTION.
+  PRIVATE SECTION.
+ENDCLASS .
+
+CLASS ZPR_request_pr IMPLEMENTATION.
+  METHOD if_oo_adt_classrun~main.
+    DATA: lt_requests TYPE TABLE OF zpr_request.
+
+    " Clear old data if needed
+    DELETE FROM zpr_request.
+
+    " Prepare mock record 1
+    APPEND VALUE #(
+      mandt          = sy-mandt
+      request_id     = 'PR00000001'
+      emp_id         = 'EMP101'
+      emp_name       = 'John Doe'
+      department     = 'IT'
+      material       = 'Laptop Dell XPS'
+      quantity       = 2
+      unit_price     = '1200.00'
+      total_amount   = '2400.00'
+      approval_level = 'Level 1'
+      status         = 'Pending'
+      approver       = 'Manager A'
+      remarks        = 'Urgent request'
+      created_by     = sy-uname
+      created_on     = sy-datum
+    ) TO lt_requests.
+
+    " Prepare mock record 2
+    APPEND VALUE #(
+      mandt          = sy-mandt
+      request_id     = 'PR00000002'
+      emp_id         = 'EMP102'
+      emp_name       = 'Jane Smith'
+      department     = 'Finance'
+      material       = 'Monitor 27 inch'
+      quantity       = 5
+      unit_price     = '300.00'
+      total_amount   = '1500.00'
+      approval_level = 'Level 2'
+      status         = 'Approved'
+      approver       = 'Manager B'
+      remarks        = 'Approved for team'
+      created_by     = sy-uname
+      created_on     = sy-datum
+    ) TO lt_requests.
+
+    " Insert into database
+    INSERT zpr_request FROM TABLE @lt_requests.
+
+    IF sy-subrc = 0.
+      out->write( 'Test records inserted successfully!' ).
+    ELSE.
+      out->write( 'Failed to insert test records.' ).
+    ENDIF.
+  ENDMETHOD.
+ENDCLASS.

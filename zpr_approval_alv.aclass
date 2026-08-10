@@ -1,0 +1,49 @@
+CLASS zpr_approval_alv DEFINITION
+  PUBLIC
+  FINAL
+  CREATE PUBLIC.
+
+  PUBLIC SECTION.
+
+    INTERFACES if_oo_adt_classrun.
+
+ENDCLASS.
+
+
+CLASS zpr_approval_alv IMPLEMENTATION.
+
+  METHOD if_oo_adt_classrun~main.
+
+    SELECT
+      request_id,
+      emp_id,
+      emp_name,
+      department,
+      material,
+      quantity,
+      unit_price,
+      total_amount,
+      approval_level,
+      status,
+      approver,
+      remarks,
+      created_by,
+      created_on
+      FROM zpr_request
+      INTO TABLE @DATA(lt_requests).
+
+    IF lt_requests IS INITIAL.
+
+      out->write(
+        'No purchase requisitions found.' ).
+
+      RETURN.
+
+    ENDIF.
+
+    out->write(
+      lt_requests ).
+
+  ENDMETHOD.
+
+ENDCLASS.

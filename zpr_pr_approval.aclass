@@ -1,0 +1,82 @@
+CLASS zpr_PR_approval DEFINITION
+  PUBLIC
+  FINAL
+  CREATE PUBLIC.
+
+  PUBLIC SECTION.
+
+    METHODS approve_request
+      IMPORTING
+        iv_request_id TYPE char10
+        iv_action     TYPE char10
+        iv_approver   TYPE char40
+        iv_remarks    TYPE char255
+      RETURNING
+        VALUE(rv_success) TYPE abap_bool.
+
+ENDCLASS.
+
+
+CLASS zpr_PR_approval IMPLEMENTATION.
+
+  METHOD approve_request.
+
+    DATA:
+      lv_status TYPE char15.
+
+    "Check request
+    SELECT SINGLE status
+      FROM zpr_request
+      WHERE request_id = @iv_request_id
+      INTO @DATA(lv_old_status).
+
+    IF sy-subrc <> 0.
+
+    ENDIF.
+
+
+    "Check current status
+    IF lv_old_status <> 'PENDING'.
+
+
+    ENDIF.
+
+
+    "Determine action
+    IF iv_action = 'APPROVE'.
+
+      lv_status = 'APPROVED'.
+
+    ELSEIF iv_action = 'REJECT'.
+
+      lv_status = 'REJECTED'.
+
+    ELSE.
+
+    ENDIF.
+
+
+    "Update request
+    UPDATE zpr_request
+      SET status   = @lv_status,
+          approver = @iv_approver,
+          remarks  = @iv_remarks
+      WHERE request_id = @iv_request_id.
+
+
+    IF sy-subrc = 0.
+
+      COMMIT WORK.
+
+      rv_success = abap_true.
+
+    ELSE.
+
+      ROLLBACK WORK.
+
+      rv_success = abap_false.
+
+    ENDIF.
+
+  ENDMETHOD.
+ENDCLASS.
